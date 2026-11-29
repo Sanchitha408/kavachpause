@@ -9,4 +9,12 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.API_PROXY_TARGET || 'http://localhost:8787',
+        changeOrigin: false,
+      },
+    },
+  },
 })

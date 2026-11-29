@@ -1,0 +1,30 @@
+# KavachPause — works with NO .env file. Every key is optional; without keys the
+# app runs in demo mode (OTP printed in logs + shown in the UI banner).
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-}
+      DATABASE_URL: ${DATABASE_URL:-}
+      DEMO_MODE: ${DEMO_MODE:-1}
+      WHATSAPP_PROVIDER: ${WHATSAPP_PROVIDER:-auto}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_TEMPLATE_NAME: ${WHATSAPP_TEMPLATE_NAME:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_VERIFY_SERVICE_SID: ${TWILIO_VERIFY_SERVICE_SID:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - kavach-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kavach-data:

@@ -1,0 +1,49 @@
+{
+  "name": "KavachPause — Pause before you pay",
+  "short_name": "KavachPause",
+  "description": "Voice-first UPI scam protection for Indian families, in English, Hindi and Kannada.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ea",
+  "theme_color": "#0d6b58",
+  "lang": "en-IN",
+  "dir": "ltr",
+  "categories": ["finance", "security", "utilities"],
+  "icons": [
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check a call",
+      "short_name": "Check call",
+      "url": "/dashboard",
+      "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Emergency contacts",
+      "short_name": "Contacts",
+      "url": "/settings#contacts",
+      "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

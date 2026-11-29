@@ -1,1 +1,9 @@
-node_modules/\ndist/\n.env
+node_modules/
+dist/
+.env
+.env.local
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
