@@ -5,6 +5,7 @@ import {
   CheckCheck,
   Lock,
   Mic,
+  PhoneCall,
   PhoneOff,
   Send,
   ShieldAlert,
@@ -24,10 +25,18 @@ const TOTAL_SECONDS = 15
 const RADIUS = 68
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
+const REASON_KEY = {
+  scam: 'pauseReasonScam',
+  dailyLimit: 'pauseReasonDailyLimit',
+  newPayee: 'pauseReasonNewPayee',
+}
+
 export default function CoolDownShield({
   analysis,
   lang,
   t,
+  reason = 'scam',
+  contactName,
   alertSent,
   onCancel,
   onAlert,
@@ -44,7 +53,8 @@ export default function CoolDownShield({
   // Spoken warning, in the selected language. Delayed a beat so React
   // StrictMode's dev-only effect replay does not clip or double the audio.
   useEffect(() => {
-    const speechTimer = setTimeout(() => speak(translate(lang, 'warningLine'), lang), 160)
+    const line = reason === 'scam' ? translate(lang, 'warningLine') : translate(lang, REASON_KEY[reason] || 'pauseReasonScam')
+    const speechTimer = setTimeout(() => speak(line, lang), 160)
     return () => {
       clearTimeout(speechTimer)
       stopSpeaking()
@@ -156,7 +166,7 @@ export default function CoolDownShield({
               {t('cooldownTitle')}
             </h1>
             <p className="mx-auto mt-2 max-w-md text-[13.5px] leading-relaxed text-white/65 lg:mx-0">
-              {t('cooldownSub')}
+              {reason === 'scam' ? t('cooldownSub') : t('pauseReasonHint')}
             </p>
 
             <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:justify-start">
@@ -202,11 +212,13 @@ export default function CoolDownShield({
 
               <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-white/[0.06] p-3.5 text-left backdrop-blur-sm">
                 <p className="text-[13px] font-medium italic leading-snug text-white/90">
-                  “{t('warningLine')}”
+                  “{reason === 'scam' ? t('warningLine') : t(REASON_KEY[reason] || 'pauseReasonScam')}”
                 </p>
                 <button
                   type="button"
-                  onClick={() => speak(t('warningLine'), lang)}
+                  onClick={() =>
+                    speak(reason === 'scam' ? t('warningLine') : t(REASON_KEY[reason] || 'pauseReasonScam'), lang)
+                  }
                   className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 transition hover:text-emerald-200"
                 >
                   <Volume2 size={13} aria-hidden="true" />
@@ -232,8 +244,13 @@ export default function CoolDownShield({
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
                 {t('whyTitle')}
               </p>
+              {reason !== 'scam' && (
+                <p className="mt-2 rounded-xl border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-[12.5px] font-semibold leading-snug text-amber-100">
+                  {t(REASON_KEY[reason] || 'pauseReasonScam')}
+                </p>
+              )}
               <ul className="mt-2.5 space-y-2">
-                {analysis.flags.map((flag) => (
+                {(reason === 'scam' ? analysis.flags : []).map((flag) => (
                   <li key={flag.id} className="flex items-start gap-2">
                     <span
                       className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/20 text-rose-300"
@@ -291,7 +308,7 @@ export default function CoolDownShield({
                 {alertSent ? (
                   <>
                     <CheckCheck size={19} aria-hidden="true" />
-                    {t('alertSent')}
+                    {t('alertSentTo', { name: contactName || t('trustRelation') })}
                   </>
                 ) : (
                   <>
@@ -304,7 +321,9 @@ export default function CoolDownShield({
               {alertSent && (
                 <div className="animate-pop rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-3">
                   <div className="flex items-center justify-between gap-2 text-[9.5px] font-semibold uppercase tracking-[0.12em]">
-                    <span className="text-white/55">{t('alertPreviewTitle')}</span>
+                    <span className="text-white/55">
+                      {t('alertPreviewTitleTo', { name: contactName || t('trustRelation') })}
+                    </span>
                     <span className="text-emerald-300">{t('alertPreviewFooter')}</span>
                   </div>
                   <p className="mt-2 rounded-xl rounded-tl-sm bg-white/90 px-3 py-2 text-[12px] leading-snug text-ink">
@@ -335,7 +354,25 @@ export default function CoolDownShield({
               </p>
             </div>
 
-            <div className="mt-4 border-t border-white/10 pt-3">
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <a
+                href="tel:1930"
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2 text-[12px] font-bold text-white transition hover:border-white/35"
+              >
+                <PhoneCall size={14} aria-hidden="true" />
+                1930
+              </a>
+              <a
+                href="https://cybercrime.gov.in"
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-2 text-[12px] font-bold text-white transition hover:border-white/35"
+              >
+                cybercrime.gov.in
+              </a>
+            </div>
+
+            <div className="mt-3 border-t border-white/10 pt-3">
               <button
                 type="button"
                 onClick={listenForCommand}

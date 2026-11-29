@@ -1,5 +1,6 @@
 // KavachPause copy — English, Hindi and Kannada.
 // Kept fully local so the prototype works with zero API keys.
+import { extraCopy } from './i18nExtra'
 
 export const LANGUAGES = [
   { code: 'en', label: 'English', short: 'EN', speech: 'en-IN' },
@@ -360,6 +361,16 @@ export const copy = {
   },
 }
 
+// Product copy (landing, auth, dashboard, settings) lives in i18nExtra.js.
+for (const code of ['en', 'hi', 'kn']) Object.assign(copy[code], extraCopy[code])
+
 export function translate(lang, key) {
   return copy[lang]?.[key] ?? copy.en[key] ?? key
+}
+
+/** Fill {placeholders} in a translated string. */
+export function fill(template, vars = {}) {
+  return String(template || '').replace(/\{(\w+)\}/g, (match, name) =>
+    vars[name] === undefined ? match : String(vars[name]),
+  )
 }

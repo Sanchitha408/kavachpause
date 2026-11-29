@@ -20,23 +20,33 @@ export function synthesisSupported() {
   return typeof window !== 'undefined' && 'speechSynthesis' in window
 }
 
-function pickVoice(lang) {
+const FEMALE_HINT = /female|woman|zira|heera|swara|kalpana|aditi|raveena|samantha|priya|ananya/i
+const MALE_HINT = /male|man|ravi|madhur|prabhat|rahul|gopal|rishi|daniel|alex/i
+
+function pickVoice(lang, voiceType = 'auto') {
   const target = SPEECH_CODES[lang] || 'en-IN'
   const voices = window.speechSynthesis.getVoices()
   if (!voices?.length) return null
 
   const normalized = (value) => (value || '').replace('_', '-').toLowerCase()
-  const exact = voices.find((voice) => normalized(voice.lang) === target.toLowerCase())
-  if (exact) return exact
-  return (
-    voices.find((voice) => normalized(voice.lang).startsWith(target.slice(0, 2))) ||
-    voices.find((voice) => normalized(voice.lang).startsWith('en-in')) ||
-    null
+  const inLang = voices.filter(
+    (voice) =>
+      normalized(voice.lang) === target.toLowerCase() ||
+      normalized(voice.lang).startsWith(target.slice(0, 2)),
   )
+
+  if (inLang.length && voiceType !== 'auto') {
+    const hint = voiceType === 'female' ? FEMALE_HINT : MALE_HINT
+    const match = inLang.find((voice) => hint.test(voice.name) || hint.test(voice.voiceURI))
+    if (match) return match
+  }
+
+  if (inLang[0]) return inLang[0]
+  return voices.find((voice) => normalized(voice.lang).startsWith('en-in')) || null
 }
 
-/** Speak a warning aloud in the selected language. Returns false if unsupported. */
-export function speak(text, lang, { rate = 0.88 } = {}) {
+/** Speak text aloud in the selected language. Returns false if unsupported. */
+export function speak(text, lang, { rate = 0.88, voiceType = 'auto' } = {}) {
   if (!synthesisSupported()) return false
   const synth = window.speechSynthesis
   try {
@@ -46,7 +56,7 @@ export function speak(text, lang, { rate = 0.88 } = {}) {
     utterance.rate = rate
     utterance.pitch = 1
     utterance.volume = 1
-    const voice = pickVoice(lang)
+    const voice = pickVoice(lang, voiceType)
     if (voice) utterance.voice = voice
     synth.speak(utterance)
     return true

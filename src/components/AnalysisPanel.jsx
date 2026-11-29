@@ -14,7 +14,7 @@ const LEVEL_BADGE = {
   high: 'border-rose-200 bg-rose-50 text-rose-800',
 }
 
-export default function AnalysisPanel({ t, lang, analysis, onContinue }) {
+export default function AnalysisPanel({ t, lang, analysis, onContinue, dailyLimit }) {
   if (!analysis.transcript) return null
 
   const badgeLabel =
@@ -132,6 +132,11 @@ export default function AnalysisPanel({ t, lang, analysis, onContinue }) {
             <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
             {analysis.level === 'safe' ? t('safeMerchantNote') : t('reviewHint')}
           </p>
+          {dailyLimit && analysis.amount > dailyLimit && (
+            <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[11px] font-medium leading-snug text-amber-900">
+              {t('aboveDailyLimit', { amount: formatINR(dailyLimit) })}
+            </p>
+          )}
         </>
       ) : (
         <p className="mt-3 flex items-start gap-2 rounded-xl bg-canvas px-3 py-2 text-[12px] leading-snug text-ink-soft">
