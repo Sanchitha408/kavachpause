@@ -117,6 +117,8 @@ const en = {
   rateLimited: 'Too many requests. Please wait {minutes} minutes.',
   deliveryFailed: 'We could not send the WhatsApp message. Check the keys or use demo mode.',
   demoOtpFallbackNote: 'WhatsApp could not be reached, so the code is shown here instead.',
+  demoOtpOfflineNote:
+    'No KavachPause API is reachable from this deployment, so the code was generated in your browser for testing.',
   invalidCode: 'Enter the 6-digit code from the WhatsApp message.',
   serverUnavailable:
     'Cannot reach the KavachPause server. Start it with “npm run dev:api” (or just “npm run dev”).',
@@ -416,6 +418,8 @@ const hi = {
   rateLimited: 'बहुत ज़्यादा अनुरोध। {minutes} मिनट रुकें।',
   deliveryFailed: 'WhatsApp संदेश नहीं गया। कुंजियाँ जाँचें या डेमो मोड चलाएँ।',
   demoOtpFallbackNote: 'WhatsApp तक नहीं पहुँच सके, इसलिए कोड यहाँ दिखाया गया है।',
+  demoOtpOfflineNote:
+    'इस डिप्लॉयमेंट में KavachPause API उपलब्ध नहीं है, इसलिए कोड परीक्षण के लिए आपके ब्राउज़र में बनाया गया है।',
   invalidCode: 'WhatsApp संदेश में मिला 6 अंकों का कोड डालें।',
   serverUnavailable:
     'KavachPause सर्वर से संपर्क नहीं हो रहा। “npm run dev:api” (या “npm run dev”) से सर्वर शुरू करें।',
@@ -707,6 +711,8 @@ const kn = {
   rateLimited: 'ತುಂಬಾ ವಿನಂತಿಗಳು. {minutes} ನಿಮಿಷ ಕಾಯಿರಿ.',
   deliveryFailed: 'WhatsApp ಸಂದೇಶ ಹೋಗಲಿಲ್ಲ. ಕೀ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಡೆಮೊ ಮೋಡ್ ಬಳಸಿ.',
   demoOtpFallbackNote: 'WhatsApp ತಲುಪಲಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೋಡ್ ಇಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ.',
+  demoOtpOfflineNote:
+    'ಈ ನಿಯೋಜನೆಯಲ್ಲಿ KavachPause API ಸಿಗುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೋಡ್ ಪರೀಕ್ಷೆಗಾಗಿ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ರಚಿಸಲಾಗಿದೆ.',
   invalidCode: 'WhatsApp ಸಂದೇಶದಲ್ಲಿರುವ 6 ಅಂಕಿಯ ಕೋಡ್ ಹಾಕಿ.',
   serverUnavailable:
     'KavachPause ಸರ್ವರ್ ತಲುಪಲಾಗುತ್ತಿಲ್ಲ. “npm run dev:api” (ಅಥವಾ “npm run dev”) ನಿಂದ ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ.',

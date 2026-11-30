@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Lock, MessageCircle, ShieldCheck 
 import { BrandLockup } from '../components/Brand'
 import LanguagePills from '../components/LanguagePills'
 import { useApp } from '../context/AppContext'
-import { authApi } from '../lib/api'
+import { authFlow } from '../lib/authClient'
 import { LANGUAGES } from '../lib/i18n'
 
 export default function Login() {
@@ -62,7 +62,7 @@ export default function Login() {
     setBusy(true)
     setError('')
     try {
-      const data = await authApi.requestOtp(digits)
+      const data = await authFlow.requestOtp(digits)
       setRequestedPhone(data.phone)
       setDemoCode(data.demoCode || null)
       setDemoReason(data.reason || 'no_keys')
@@ -84,7 +84,7 @@ export default function Login() {
     setBusy(true)
     setError('')
     try {
-      const data = await authApi.verifyOtp(requestedPhone || phone, code)
+      const data = await authFlow.verifyOtp(requestedPhone || phone, code)
       login(data.user, data.settings)
       navigate(data.user.onboarded ? '/dashboard' : '/onboarding', { replace: true })
     } catch (err) {
@@ -221,7 +221,11 @@ export default function Login() {
                     {t('demoOtpBanner', { code: demoCode })}
                   </p>
                   <p className="mt-0.5 text-[11.5px] leading-snug text-amber-900/80">
-                    {demoReason === 'delivery_failed' ? t('demoOtpFallbackNote') : t('demoOtpNote')}
+                    {demoReason === 'delivery_failed'
+                      ? t('demoOtpFallbackNote')
+                      : demoReason === 'api_unavailable'
+                        ? t('demoOtpOfflineNote')
+                        : t('demoOtpNote')}
                   </p>
                 </div>
               )}

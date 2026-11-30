@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { authApi, settingsApi } from '../lib/api'
+import { authFlow } from '../lib/authClient'
+import { settingsApi } from '../lib/api'
 import { SPEECH_CODES, fill, translate } from '../lib/i18n'
 
 const AppContext = createContext(null)
@@ -34,7 +35,7 @@ export function AppProvider({ children }) {
     let alive = true
     ;(async () => {
       try {
-        const data = await authApi.me()
+        const data = await authFlow.me()
         if (!alive) return
         if (data.user) {
           setUser(data.user)
@@ -110,7 +111,7 @@ export function AppProvider({ children }) {
   }, [])
 
   const refreshUser = useCallback(async () => {
-    const data = await authApi.me()
+    const data = await authFlow.me()
     if (data.user) {
       setUser(data.user)
       setSettings({ ...DEFAULT_SETTINGS, ...data.settings })
@@ -122,11 +123,7 @@ export function AppProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
-    try {
-      await authApi.logout()
-    } catch {
-      /* local logout still applies */
-    }
+    await authFlow.logout()
     setUser(null)
     setStatus(null)
     setSettings(DEFAULT_SETTINGS)

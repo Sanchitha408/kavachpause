@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Check } from 'lucide-react'
 import { BrandLockup } from '../components/Brand'
 import { useApp } from '../context/AppContext'
-import { authApi } from '../lib/api'
+import { authFlow } from '../lib/authClient'
 import { LANGUAGES } from '../lib/i18n'
 
 export default function Onboarding() {
@@ -23,7 +23,7 @@ export default function Onboarding() {
     setBusy(true)
     setError('')
     try {
-      const data = await authApi.onboarding(name.trim(), language)
+      const data = await authFlow.onboarding(name.trim(), language)
       login(data.user)
       await changeLanguage(language)
       navigate('/dashboard', { replace: true })

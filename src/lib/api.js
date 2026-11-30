@@ -46,6 +46,13 @@ export async function api(path, { method = 'GET', body, raw, headers, signal } =
       (response.status >= 500 ? 'server_unavailable' : `request_failed_${response.status}`)
     throw new ApiError(message, response.status, typeof data === 'object' && data ? data : { error: message })
   }
+  // A static host (Vercel without a serverless API) can answer /api with the SPA
+  // shell and a 200. That is not an API response, so call it unreachable rather
+  // than letting the caller see a half-empty success and dead-end later.
+  if (!type.includes('application/json')) {
+    throw new ApiError('server_unavailable', response.status, { error: 'server_unavailable' })
+  }
+  if (data === null) throw new ApiError('server_error', response.status, { error: 'server_error' })
   return data
 }
 
