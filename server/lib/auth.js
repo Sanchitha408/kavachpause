@@ -16,10 +16,14 @@ export function signSession(user) {
   return jwt.sign({ uid: user.id, phone: user.phone }, jwtSecret(), { expiresIn: '30d' })
 }
 
-export function setSessionCookie(res, token) {
+export function setSessionCookie(req, res, token) {
+  // Cookies are `Secure` whenever the request actually arrives over HTTPS
+  // (or APP_URL is https). Plain-HTTP LAN testing still works in demo mode.
+  const forwarded = String(req?.headers?.['x-forwarded-proto'] || '')
+  const https = Boolean(req?.secure) || forwarded.includes('https') || (process.env.APP_URL || '').startsWith('https')
   res.cookie(COOKIE, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_INSECURE !== '1',
+    secure: https && process.env.COOKIE_INSECURE !== '1',
     sameSite: 'lax',
     maxAge: 30 * DAY * 1000,
     path: '/',

@@ -14,7 +14,7 @@ export default function Login() {
   const [phone, setPhone] = useState('')
   const [otp, setOtp] = useState(['', '', '', '', '', ''])
   const [demoCode, setDemoCode] = useState(null)
-  const [demoNotice, setDemoNotice] = useState(false)
+  const [demoReason, setDemoReason] = useState('no_keys')
   const [error, setError] = useState('')
   const [attemptsLeft, setAttemptsLeft] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -45,7 +45,10 @@ export default function Login() {
     if (code === 'rate_limited') return t('rateLimited', { minutes: data.retryAfterMinutes || 10 })
     if (code === 'delivery_failed') return t('deliveryFailed')
     if (code === 'invalid_phone') return t('invalidPhone')
-    if (code === 'network') return t('errorGeneric')
+    if (code === 'invalid_code') return t('invalidCode')
+    if (code === 'network' || code === 'server_unavailable' || code === 'server_error') {
+      return t('serverUnavailable')
+    }
     return t('errorGeneric')
   }
 
@@ -62,11 +65,13 @@ export default function Login() {
       const data = await authApi.requestOtp(digits)
       setRequestedPhone(data.phone)
       setDemoCode(data.demoCode || null)
-      setDemoNotice(Boolean(data.demo))
+      setDemoReason(data.reason || 'no_keys')
       setResendIn(data.resendAfter || 30)
+      setAttemptsLeft(null)
       setStep('otp')
       setOtp(['', '', '', '', '', ''])
     } catch (err) {
+      setDemoCode(null)
       setError(errorText(err.message, err.data))
     } finally {
       setBusy(false)
@@ -210,12 +215,14 @@ export default function Login() {
                 <span className="font-semibold text-ink">+91 {requestedPhone.replace('+91', '')}</span>
               </p>
 
-              {demoNotice && demoCode && (
+              {demoCode && (
                 <div className="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-3">
                   <p className="text-[13px] font-bold text-amber-950">
                     {t('demoOtpBanner', { code: demoCode })}
                   </p>
-                  <p className="mt-0.5 text-[11.5px] leading-snug text-amber-900/80">{t('demoOtpNote')}</p>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-amber-900/80">
+                    {demoReason === 'delivery_failed' ? t('demoOtpFallbackNote') : t('demoOtpNote')}
+                  </p>
                 </div>
               )}
 
@@ -276,6 +283,8 @@ export default function Login() {
                     setStep('phone')
                     setError('')
                     setDemoCode(null)
+                    setDemoReason('no_keys')
+                    setAttemptsLeft(null)
                     setOtp(['', '', '', '', '', ''])
                   }}
                   className="min-h-11 rounded-full px-2 text-[12.5px] font-semibold text-ink-soft hover:text-ink"

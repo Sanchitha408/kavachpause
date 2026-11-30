@@ -58,15 +58,23 @@ router.post('/request-otp', async (req, res) => {
   })
 
   const delivery = await whatsapp.sendOtp(phone, code)
+  // Never dead-end the login on a delivery problem: log the code on the server
+  // and keep the flow going in demo mode, with an accurate reason for the UI.
+  let reason = 'no_keys'
   if (delivery.error) {
-    return res.status(502).json({ error: 'delivery_failed', demo: false })
+    console.warn(`[otp] WhatsApp delivery failed for ${phone}: ${delivery.error}`)
+    console.warn('[otp] Falling back to demo mode for this code.')
+    reason = 'delivery_failed'
   }
+  const demo = Boolean(delivery.demo) || Boolean(delivery.error)
+  if (demo) console.log(`[demo otp] ${phone} -> ${code}  (${reason})`)
 
   return res.json({
     ok: true,
     phone,
-    demo: Boolean(delivery.demo),
-    demoCode: delivery.demo ? code : undefined,
+    demo,
+    demoCode: demo ? code : undefined,
+    reason: demo ? reason : undefined,
     resendAfter: RESEND_SECONDS,
   })
 })
@@ -77,24 +85,27 @@ router.post('/verify-otp', async (req, res) => {
   if (!phone) return res.status(400).json({ error: 'invalid_phone' })
   if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: 'invalid_code' })
 
-  const providerCheck = await whatsapp.verifyOtp(phone, code)
-  let passed = providerCheck
+  // The locally hashed code is authoritative for demo mode (no keys, or a send
+  // that fell back to demo). Twilio Verify issues its own codes, so ask the
+  // provider only when the local hash does not match.
+  const rows = await db
+    .select()
+    .from(tables.otpCodes)
+    .where(and(eq(tables.otpCodes.phone, phone), eq(tables.otpCodes.consumed, 0)))
+    .orderBy(asc(tables.otpCodes.id))
 
-  if (providerCheck === null) {
-    const rows = await db
-      .select()
-      .from(tables.otpCodes)
-      .where(and(eq(tables.otpCodes.phone, phone), eq(tables.otpCodes.consumed, 0)))
-      .orderBy(asc(tables.otpCodes.id))
+  const record = rows[rows.length - 1]
 
-    const record = rows[rows.length - 1]
-    if (!record) return res.status(400).json({ error: 'no_active_code' })
+  if (record) {
     if (record.attempts >= OTP_MAX_ATTEMPTS) return res.status(429).json({ error: 'too_many_attempts' })
     if (new Date(record.expiresAt).getTime() < Date.now()) {
       return res.status(400).json({ error: 'expired' })
     }
 
-    if (!safeEqual(hashOtp(phone, code), record.codeHash)) {
+    let passed = safeEqual(hashOtp(phone, code), record.codeHash)
+    if (!passed) passed = (await whatsapp.verifyOtp(phone, code)) === true
+
+    if (!passed) {
       await db
         .update(tables.otpCodes)
         .set({ attempts: record.attempts + 1 })
@@ -104,10 +115,11 @@ router.post('/verify-otp', async (req, res) => {
     }
 
     await db.update(tables.otpCodes).set({ consumed: 1 }).where(eq(tables.otpCodes.id, record.id))
-    passed = true
+  } else {
+    const providerCheck = await whatsapp.verifyOtp(phone, code)
+    if (providerCheck === null) return res.status(400).json({ error: 'no_active_code' })
+    if (!providerCheck) return res.status(400).json({ error: 'wrong_code' })
   }
-
-  if (!passed) return res.status(400).json({ error: 'wrong_code' })
 
   const existing = await db.select().from(tables.users).where(eq(tables.users.phone, phone)).limit(1)
   let user = existing[0]
@@ -130,7 +142,7 @@ router.post('/verify-otp', async (req, res) => {
       .where(eq(tables.users.id, user.id))
   }
 
-  setSessionCookie(res, signSession(user))
+  setSessionCookie(req, res, signSession(user))
   // Cleanup expired codes for this number.
   await db
     .delete(tables.otpCodes)

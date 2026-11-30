@@ -116,6 +116,10 @@ const en = {
   attemptsLeft: '{count} tries left.',
   rateLimited: 'Too many requests. Please wait {minutes} minutes.',
   deliveryFailed: 'We could not send the WhatsApp message. Check the keys or use demo mode.',
+  demoOtpFallbackNote: 'WhatsApp could not be reached, so the code is shown here instead.',
+  invalidCode: 'Enter the 6-digit code from the WhatsApp message.',
+  serverUnavailable:
+    'Cannot reach the KavachPause server. Start it with “npm run dev:api” (or just “npm run dev”).',
   changeNumber: 'Change number',
   loginBack: 'Back to home',
   secureNote: 'Codes expire in 5 minutes. We never ask for your UPI PIN or bank password.',
@@ -411,6 +415,10 @@ const hi = {
   attemptsLeft: '{count} कोशिश बाकी।',
   rateLimited: 'बहुत ज़्यादा अनुरोध। {minutes} मिनट रुकें।',
   deliveryFailed: 'WhatsApp संदेश नहीं गया। कुंजियाँ जाँचें या डेमो मोड चलाएँ।',
+  demoOtpFallbackNote: 'WhatsApp तक नहीं पहुँच सके, इसलिए कोड यहाँ दिखाया गया है।',
+  invalidCode: 'WhatsApp संदेश में मिला 6 अंकों का कोड डालें।',
+  serverUnavailable:
+    'KavachPause सर्वर से संपर्क नहीं हो रहा। “npm run dev:api” (या “npm run dev”) से सर्वर शुरू करें।',
   changeNumber: 'नंबर बदलें',
   loginBack: 'होम पर लौटें',
   secureNote: 'कोड 5 मिनट में खत्म होता है। हम कभी UPI पिन या बैंक पासवर्ड नहीं माँगते।',
@@ -698,6 +706,10 @@ const kn = {
   attemptsLeft: '{count} ಪ್ರಯತ್ನ ಬಾಕಿ.',
   rateLimited: 'ತುಂಬಾ ವಿನಂತಿಗಳು. {minutes} ನಿಮಿಷ ಕಾಯಿರಿ.',
   deliveryFailed: 'WhatsApp ಸಂದೇಶ ಹೋಗಲಿಲ್ಲ. ಕೀ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಡೆಮೊ ಮೋಡ್ ಬಳಸಿ.',
+  demoOtpFallbackNote: 'WhatsApp ತಲುಪಲಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೋಡ್ ಇಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ.',
+  invalidCode: 'WhatsApp ಸಂದೇಶದಲ್ಲಿರುವ 6 ಅಂಕಿಯ ಕೋಡ್ ಹಾಕಿ.',
+  serverUnavailable:
+    'KavachPause ಸರ್ವರ್ ತಲುಪಲಾಗುತ್ತಿಲ್ಲ. “npm run dev:api” (ಅಥವಾ “npm run dev”) ನಿಂದ ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ.',
   changeNumber: 'ಸಂಖ್ಯೆ ಬದಲಿಸಿ',
   loginBack: 'ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ',
   secureNote: 'ಕೋಡ್ 5 ನಿಮಿಷದಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ. ನಾವು ಎಂದಿಗೂ UPI ಪಿನ್ ಅಥವಾ ಬ್ಯಾಂಕ್ ಪಾಸ್‌ವರ್ಡ್ ಕೇಳುವುದಿಲ್ಲ.',

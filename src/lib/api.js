@@ -28,10 +28,23 @@ export async function api(path, { method = 'GET', body, raw, headers, signal } =
   }
 
   const type = response.headers.get('content-type') || ''
-  const data = type.includes('application/json') ? await response.json() : await response.text()
+  let data = null
+  if (type.includes('application/json')) {
+    try {
+      data = await response.json()
+    } catch {
+      data = null
+    }
+  } else {
+    data = await response.text()
+  }
   if (!response.ok) {
-    const message = (data && data.error) || `request_failed_${response.status}`
-    throw new ApiError(message, response.status, data)
+    // A dev proxy / crashed process answers with a bare HTML body, not our JSON
+    // error code. Say the server is unreachable instead of a generic failure.
+    const message =
+      (data && typeof data === 'object' && data.error) ||
+      (response.status >= 500 ? 'server_unavailable' : `request_failed_${response.status}`)
+    throw new ApiError(message, response.status, typeof data === 'object' && data ? data : { error: message })
   }
   return data
 }
