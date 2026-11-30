@@ -130,7 +130,7 @@ export default function CoolDownShield({
 
   return (
     <div
-      className="shield-glow fixed inset-0 z-50 overflow-y-auto text-white"
+      className="shield-glow fixed inset-0 z-50 overflow-y-auto overflow-x-hidden text-white"
       role="dialog"
       aria-modal="true"
       aria-labelledby="shield-title"
@@ -158,7 +158,7 @@ export default function CoolDownShield({
 
         <div className="grid flex-1 items-start gap-6 py-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-10">
           {/* Timer + spoken warning */}
-          <div className="text-center lg:text-left">
+          <div className="min-w-0 text-center lg:text-left">
             <h1
               id="shield-title"
               className="text-[30px] font-bold leading-[1.1] tracking-tight sm:text-4xl"
@@ -239,7 +239,7 @@ export default function CoolDownShield({
           </div>
 
           {/* Why + actions */}
-          <div>
+          <div className="min-w-0">
             <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">
                 {t('whyTitle')}
